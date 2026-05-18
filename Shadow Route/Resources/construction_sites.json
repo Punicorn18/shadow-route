@@ -1,0 +1,30 @@
+[
+  {
+    "id": "550E8400-E29B-41D4-A716-446655440001",
+    "title": "Sample construction · Xinyi Rd Sec 5",
+    "subtitle": "Offline fallback — live data from dig.taipei when online",
+    "latitude": 25.0336,
+    "longitude": 121.5645
+  },
+  {
+    "id": "550E8400-E29B-41D4-A716-446655440002",
+    "title": "Sample construction · Zhongxiao E Rd Sec 4",
+    "subtitle": "Offline fallback — live data from dig.taipei when online",
+    "latitude": 25.0419,
+    "longitude": 121.5499
+  },
+  {
+    "id": "550E8400-E29B-41D4-A716-446655440003",
+    "title": "Sample construction · Nanjing E Rd Sec 3",
+    "subtitle": "Offline fallback — live data from dig.taipei when online",
+    "latitude": 25.0517,
+    "longitude": 121.5440
+  },
+  {
+    "id": "550E8400-E29B-41D4-A716-446655440004",
+    "title": "Sample construction · Ren'ai Rd Sec 4",
+    "subtitle": "Offline fallback — live data from dig.taipei when online",
+    "latitude": 25.0380,
+    "longitude": 121.5520
+  }
+]

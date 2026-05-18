@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="https://api.mapbox.com/mapbox-gl-js/v3.19.0/mapbox-gl.js"></script>
+<link href="https://api.mapbox.com/mapbox-gl-js/v3.19.0/mapbox-gl.css" rel="stylesheet">
+<script src="https://unpkg.com/mapbox-gl-shadow-simulator/dist/mapbox-gl-shadow-simulator.umd.min.js"></script>
+<style>
+  body { margin: 0; padding: 0; }
+  #map { width: 512px; height: 512px; position: absolute; top: 0; left: 0; }
+</style>
+</head>
+<body>
+<div id="map"></div>
+<script>
+var MAPBOX_KEY = '';
+var SHADEMAP_KEY = '';
+var _map = null;
+var _shadeMap = null;
+
+function setApiKeys(mapboxKey, shadeMapKey) {
+  MAPBOX_KEY = mapboxKey;
+  SHADEMAP_KEY = shadeMapKey;
+  return 'ok';
+}
+
+function mapLoaded(map) {
+  if (map.loaded()) return Promise.resolve();
+  return new Promise(function(resolve) {
+    map.once('idle', resolve);
+  });
+}
+
+async function _doCalculateRouteShade(pointsJSON, isoDate) {
+  var points = JSON.parse(pointsJSON);
+  var date = new Date(isoDate);
+
+  if (_map) {
+    try { _map.remove(); } catch(e) {}
+    _map = null;
+    _shadeMap = null;
+  }
+
+  mapboxgl.accessToken = MAPBOX_KEY;
+  var map = new mapboxgl.Map({
+    container: 'map',
+    style: 'mapbox://styles/mapbox/streets-v11',
+    center: [points[0].lng, points[0].lat],
+    zoom: 15
+  });
+  _map = map;
+
+  await new Promise(function(resolve) { map.on('load', resolve); });
+
+  var shadeMap = new ShadeMap({
+    apiKey: SHADEMAP_KEY,
+    date: date,
+    terrainSource: {
+      maxZoom: 15,
+      tileSize: 256,
+      getSourceUrl: function(coords) {
+        return 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/'
+          + coords.z + '/' + coords.x + '/' + coords.y + '.png';
+      },
+      getElevation: function(pixel) {
+        return (pixel.r * 256 + pixel.g + pixel.b / 256) - 32768;
+      }
+    },
+    getFeatures: async function() {
+      await mapLoaded(map);
+      return map.querySourceFeatures('composite', {
+        sourceLayer: 'building'
+      }).filter(function(f) {
+        return f.properties &&
+               f.properties.underground !== 'true' &&
+               (f.properties.height || f.properties.render_height);
+      });
+    }
+  }).addTo(map);
+  _shadeMap = shadeMap;
+
+  await new Promise(function(resolve) { shadeMap.on('idle', resolve); });
+
+  var CHUNK = 50;
+  var results = [];
+
+  for (var i = 0; i < points.length; i += CHUNK) {
+    var chunk = points.slice(i, i + CHUNK);
+    var centerLng = 0, centerLat = 0;
+    for (var c = 0; c < chunk.length; c++) {
+      centerLng += chunk[c].lng;
+      centerLat += chunk[c].lat;
+    }
+    centerLng /= chunk.length;
+    centerLat /= chunk.length;
+
+    map.setCenter([centerLng, centerLat]);
+    map.setZoom(15);
+    await mapLoaded(map);
+    await new Promise(function(resolve) { shadeMap.on('idle', resolve); });
+
+    var output = shadeMap._generateShadeProfile({
+      locations: chunk,
+      dates: [date],
+      sunColor: [255, 255, 255, 255],
+      shadeColor: [0, 0, 0, 255]
+    });
+
+    for (var j = 0; j < chunk.length; j++) {
+      results.push(output[j * 4] === 0 ? 0 : 1);
+    }
+  }
+
+  return results;
+}
+
+// Synchronous trampoline -- returns void so WKWebView won't choke on a Promise
+function calculateRouteShade(pointsJSON, isoDate) {
+  _doCalculateRouteShade(pointsJSON, isoDate)
+    .then(function(results) {
+      webkit.messageHandlers.shadeResult.postMessage(JSON.stringify(results));
+    })
+    .catch(function(err) {
+      webkit.messageHandlers.shadeError.postMessage(err.toString());
+    });
+  return 'started';
+}
+</script>
+</body>
+</html>

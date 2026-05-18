@@ -1,0 +1,69 @@
+# =========================================================================
+# macOS
+# =========================================================================
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon
+._*
+.DocumentRevisions-V100
+.fseventsd
+.Spotlight-V100
+.TemporaryItems
+.Trashes
+.VolumeIcon.icns
+.com.apple.timemachine.donotpresent
+
+# =========================================================================
+# Xcode — user-specific & generated
+# =========================================================================
+# Build products
+build/
+DerivedData/
+*.moved-aside
+*.pbxuser
+!default.pbxuser
+*.mode1v3
+!default.mode1v3
+*.mode2v3
+!default.mode2v3
+*.perspectivev3
+!default.perspectivev3
+
+# Xcode user data (per-developer state — schemes, breakpoints, workspace state)
+xcuserdata/
+*.xccheckout
+*.xcscmblueprint
+*.xcuserstate
+
+# Other build artefacts
+*.hmap
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# Swift Package Manager
+.swiftpm/
+Package.resolved
+.build/
+
+# Tuist / Carthage / CocoaPods (in case any are added later)
+*.xcworkspace/xcuserdata/
+Pods/
+Carthage/Build/
+Carthage/Checkouts
+
+# fastlane
+fastlane/report.xml
+fastlane/Preview.html
+fastlane/screenshots/**/*.png
+fastlane/test_output
+
+# =========================================================================
+# Secrets / local config
+# =========================================================================
+# Never commit real API keys. Use Secrets.swift on your machine if you'd
+# rather not paste them into Shadow_RouteApp.swift.
+Secrets.swift
+*.env
+*.env.local
